@@ -1,5 +1,5 @@
 from __future__ import annotations
-import os, re, shutil, time
+import os, re, shutil, stat, time
 from pathlib import Path
 from typing import Iterable
 
@@ -34,7 +34,8 @@ def scan_temp_files(root: str | Path, older_than_hours: float = 24,
                 st = p.stat(follow_symlinks=False)
                 if st.st_mtime <= cutoff and _inside(p, base):
                     found.append({"_path": p, "name": p.name, "size_bytes": st.st_size,
-                                  "modified": st.st_mtime})
+                                  "modified": st.st_mtime,
+                                  "_stat": (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)})
             except OSError:
                 continue
     return sorted(found, key=lambda x: (x["modified"], x["name"]))
@@ -77,8 +78,7 @@ def monitor(root: str | Path, threshold_mb: float = 500,
             "context": context, "context_source": "agent_supplied" if context else "unknown"}
 
 
-def clean_files(root: str | Path, candidates: list[dict], confirm: bool = False,
-                no_log: bool = True) -> dict:
+def clean_files(root: str | Path, candidates: list[dict], confirm: bool = False) -> dict:
     """Delete only previously scanned candidates after explicit confirmation."""
     base = Path(root).expanduser().resolve(strict=True)
     before = directory_usage(base)["used_bytes"]
@@ -87,10 +87,17 @@ def clean_files(root: str | Path, candidates: list[dict], confirm: bool = False,
     for item in candidates:
         p = Path(item["_path"])
         try:
-            if p.is_symlink() or not _inside(p, base) or not p.is_file():
+            st = os.lstat(p)
+            if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode) or not _inside(p, base):
                 skipped += 1
+                outcomes.append({"name": p.name, "size_bytes": int(item.get("size_bytes", 0)), "status": "skipped"})
                 continue
-            size = p.stat(follow_symlinks=False).st_size
+            scanned_stat = item.get("_stat")
+            if scanned_stat is not None and (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns) != tuple(scanned_stat):
+                skipped += 1
+                outcomes.append({"name": p.name, "size_bytes": st.st_size, "status": "changed"})
+                continue
+            size = st.st_size
             if not confirm:
                 skipped += 1
                 outcomes.append({"name": p.name, "size_bytes": size, "status": "dry_run"})
@@ -108,4 +115,4 @@ def clean_files(root: str | Path, candidates: list[dict], confirm: bool = False,
     return {"confirmed": confirm, "deleted_count": deleted, "freed_bytes": freed,
             "freed_mb": round(freed / 1024**2, 3), "before_bytes": before,
             "after_bytes": after, "skipped_count": skipped, "failed_count": failed,
-            "outcomes": outcomes, "log_enabled": not no_log}
+            "outcomes": outcomes}

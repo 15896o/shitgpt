@@ -91,3 +91,7 @@ pytest -q
 **真实数据优先；模拟必须标注；删除必须授权；隐私不是装饰。**
 
 MIT License。详见 [LICENSE](LICENSE)。
+
+## 作者
+
+鱼半夏（鱼鱼） · 知遥 · 零（Zero）

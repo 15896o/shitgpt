@@ -1,4 +1,4 @@
-import os, time
+﻿import os, time
 from pathlib import Path
 import pytest
 from shitgpt.core import scan_temp_files, clean_files, directory_usage, monitor
@@ -92,11 +92,11 @@ def test_theater_journal_is_opt_in_and_metadata_only(tmp_path, monkeypatch):
     record_event("scan", "扫描完成", {"candidate_count": 2})
     assert not journal.exists()
     monkeypatch.setenv("SHITGPT_THEATER_LOG", str(journal))
-    monkeypatch.setenv("SHITGPT_ACTOR", "TestActor")
+    monkeypatch.setenv("SHITGPT_ACTOR", "test-agent")
     record_event("scan", "扫描完成", {"candidate_count": 2, "total_bytes": 3076})
     events = read_events(journal)
     assert len(events) == 1
-    assert events[0]["actor"] == "TestActor"
+    assert events[0]["actor"] == "test-agent"
     assert events[0]["details"]["total_bytes"] == 3076
 
 
@@ -105,7 +105,7 @@ def test_theater_dashboard_escapes_text_and_labels_simulations(tmp_path):
     journal = tmp_path / "events.jsonl"
     journal.write_text(
         '{"timestamp":"2026-12-21T12:00:00Z","type":"scan","actor":"<script>","summary":"扫描完成","details":{"candidate_count":2},"simulated":false}\n'
-        '{"timestamp":"2026-12-21T12:01:00Z","type":"simulation","actor":"Tester","summary":"厕所模拟完成","details":{},"simulated":true}\n',
+        '{"timestamp":"2026-12-21T12:01:00Z","type":"simulation","actor":"TestActor","summary":"厕所模拟完成","details":{},"simulated":true}\n',
         encoding="utf-8",
     )
     output = tmp_path / "theater.html"
@@ -115,3 +115,46 @@ def test_theater_dashboard_escapes_text_and_labels_simulations(tmp_path):
     assert "&lt;script&gt;" in page
     assert "模拟演绎" in page and "真实事件" in page
     assert "https://" not in page
+
+
+def test_theater_agent_state_is_explicit_and_latest_per_actor(tmp_path, monkeypatch):
+    from shitgpt.theater import report_agent_state, read_events, build_dashboard
+    journal = tmp_path / "events.jsonl"
+    monkeypatch.setenv("SHITGPT_THEATER_LOG", str(journal))
+    report_agent_state(body_status="模拟压力 32/100", body_simulated=True, actor="example-agent")
+    report_agent_state(mind_status="专注，正在检查测试", actor="example-agent")
+    events = read_events(journal)
+    assert len(events) == 2
+    assert events[0]["simulated"] is True
+    assert events[1]["details"]["mind_source"] == "Agent 主动报告"
+    output = tmp_path / "theater.html"
+    build_dashboard(journal, output)
+    page = output.read_text(encoding="utf-8")
+    assert "模拟压力 32/100" in page
+    assert "专注，正在检查测试" in page
+    assert "Agent 主动报告" in page
+    assert "暂无报告" not in page
+
+
+def test_agent_state_requires_at_least_one_field():
+    from shitgpt.theater import report_agent_state
+    with pytest.raises(ValueError):
+        report_agent_state()
+
+
+def test_mcp_exposes_agent_state_tool():
+    from shitgpt.mcp_server import TOOLS, call
+    assert any(t["name"] == "report_agent_state" for t in TOOLS)
+    result = call("report_agent_state", {"mind_status": "专注", "actor": "example-agent"})
+    assert "mind_status" in result["fields"]
+
+
+def test_theater_auto_updates_html_when_configured(tmp_path, monkeypatch):
+    from shitgpt.theater import record_event
+    journal = tmp_path / "events.jsonl"
+    dashboard = tmp_path / "theater.html"
+    monkeypatch.setenv("SHITGPT_THEATER_LOG", str(journal))
+    monkeypatch.setenv("SHITGPT_THEATER_HTML", str(dashboard))
+    record_event("scan", "自动更新测试", {"candidate_count": 1})
+    assert dashboard.exists()
+    assert "自动更新测试" in dashboard.read_text(encoding="utf-8")

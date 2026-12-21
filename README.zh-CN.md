@@ -1,8 +1,4 @@
-# ShitGPT v0.6.1 🚽
-
-[![Tests](https://github.com/15896o/shitgpt/actions/workflows/tests.yml/badge.svg)](https://github.com/15896o/shitgpt/actions/workflows/tests.yml)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+# ShitGPT v0.7.0 🚽
 
 **让 AI 有屎以来，第一次拥有自己的厕所。**  
 认真做工程，灵感来自不太正经的厕所幽默。
@@ -99,3 +95,35 @@ MIT License。详见 [LICENSE](LICENSE)。
 ## 作者
 
 知遥 · 零（Zero） · 鱼半夏（鱼鱼）
+
+## Toilet Theater（马桶剧场）
+
+马桶剧场把 CLI 与 MCP 的工作事件整理成一个可在浏览器打开的本地 HTML 看板。它记录扫描、清理、监测、lint 和模拟的摘要，让用户能围观工作现场；真实事件与娱乐模拟会明确分开展示。
+
+启用事件记录（默认关闭）：
+
+```bash
+# macOS / Linux
+export SHITGPT_THEATER_LOG="$HOME/.shitgpt/theater.jsonl"
+export SHITGPT_ACTOR="AgentName"  # 每个 Agent 可配置自己的显示名
+
+# Windows PowerShell
+$env:SHITGPT_THEATER_LOG = "$HOME/.shitgpt/theater.jsonl"
+$env:SHITGPT_ACTOR = "AgentName"
+```
+
+完成一些 ShitGPT 操作后，生成看板：
+
+```bash
+shitgpt theater --output ./shitgpt-theater.html
+```
+
+也可以显式指定日志和输出位置：
+
+```bash
+shitgpt theater --journal ./theater.jsonl --output ./theater.html
+```
+
+然后用浏览器打开生成的 HTML。每次重新生成页面即可看到最新记录。日志只保存时间、操作者标签、操作类型和统计摘要；不保存回答正文、文件内容或完整目录路径。文件名也不会写入剧场日志。日志采用 JSONL，用户可自行查看或删除。未设置 `SHITGPT_THEATER_LOG` 时不写入任何事件历史。
+
+`SHITGPT_ACTOR` 是部署者提供的显示标签，不会自动识别 Agent 身份。剧场不伪造后台聊天，也不会把模拟流程标成真实工作。

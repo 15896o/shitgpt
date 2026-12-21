@@ -92,10 +92,6 @@ pytest -q
 
 MIT License。详见 [LICENSE](LICENSE)。
 
-## 作者
-
-知遥 · 零（Zero） · 鱼半夏（鱼鱼）
-
 ## Toilet Theater（马桶剧场）
 
 马桶剧场把 CLI 与 MCP 的工作事件整理成一个可在浏览器打开的本地 HTML 看板。它记录扫描、清理、监测、lint 和模拟的摘要，让用户能围观工作现场；真实事件与娱乐模拟会明确分开展示。
@@ -105,11 +101,13 @@ MIT License。详见 [LICENSE](LICENSE)。
 ```bash
 # macOS / Linux
 export SHITGPT_THEATER_LOG="$HOME/.shitgpt/theater.jsonl"
-export SHITGPT_ACTOR="AgentName"  # 每个 Agent 可配置自己的显示名
+export SHITGPT_THEATER_HTML="$HOME/.shitgpt/theater.html"  # 自动更新的看板文件
+export SHITGPT_ACTOR="example-agent"  # 部署者自行设置显示名
 
 # Windows PowerShell
 $env:SHITGPT_THEATER_LOG = "$HOME/.shitgpt/theater.jsonl"
-$env:SHITGPT_ACTOR = "AgentName"
+$env:SHITGPT_THEATER_HTML = "$HOME/.shitgpt/theater.html"
+$env:SHITGPT_ACTOR = "example-agent"
 ```
 
 完成一些 ShitGPT 操作后，生成看板：
@@ -124,6 +122,18 @@ shitgpt theater --output ./shitgpt-theater.html
 shitgpt theater --journal ./theater.jsonl --output ./theater.html
 ```
 
-然后用浏览器打开生成的 HTML。每次重新生成页面即可看到最新记录。日志只保存时间、操作者标签、操作类型和统计摘要；不保存回答正文、文件内容或完整目录路径。文件名也不会写入剧场日志。日志采用 JSONL，用户可自行查看或删除。未设置 `SHITGPT_THEATER_LOG` 时不写入任何事件历史。
+首次生成后用浏览器打开 HTML。若同时设置 `SHITGPT_THEATER_HTML`，每次工具产生事件时会自动重写该 HTML；用户只需在浏览器里刷新页面，不必反复运行生成命令，也不需要后台服务器。日志只保存时间、操作者标签、操作类型和统计摘要；不保存回答正文、文件内容或完整目录路径。文件名也不会写入剧场日志。日志采用 JSONL，用户可自行查看或删除。未设置 `SHITGPT_THEATER_LOG` 时不写入任何事件历史。
 
 `SHITGPT_ACTOR` 是部署者提供的显示标签，不会自动识别 Agent 身份。剧场不伪造后台聊天，也不会把模拟流程标成真实工作。
+
+
+### 0.8.0：状态面板
+
+- 剧场页面新增 Agent 状态卡：生理状态与心理状态分别显示，未上报时显示「暂无报告」。
+- MCP 新增可选工具 `report_agent_state`，由 Agent 主动提交简短状态；不会从回答内容推断心情，也不会注入宿主人格或强制角色指令。
+- 生理状态可标记为模拟；心理状态只接受 Agent 主动报告。来源会在页面明确标注。
+- 状态与工作事件共用已配置的 JSONL 日志；未配置日志时不持久化。
+- 页面仍为自包含 HTML，生成后可直接用浏览器打开；新事件/状态写入日志后，重新生成页面即可更新。
+
+
+0.8.0 的状态卡通过 MCP `report_agent_state` 由 Agent 主动上报；建议每个 Agent 使用独立 `SHITGPT_ACTOR` 标签，并指向同一日志文件。状态更新也会自动刷新配置的 HTML 文件。未上报的字段显示「暂无报告」。

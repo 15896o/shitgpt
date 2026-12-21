@@ -4,9 +4,11 @@ import json, sys
 from .core import scan_temp_files, clean_files, monitor
 from .linting import lint_response
 from .physiology import simulate_toilet_visit, hold_it_mode
-from .theater import record_event
+from .theater import record_event, report_agent_state
 
 TOOLS = [
+ {"name":"report_agent_state","description":"Optional, explicit self-report for the Toilet Theater. Report only the calling agent's own brief body/mind status; never infer mood from conversation. Body status can be marked simulated. Does not alter host persona or inject prompts. If SHITGPT_THEATER_LOG is unset, nothing is persisted.","inputSchema":{"type":"object","properties":{"body_status":{"type":"string","maxLength":160},"mind_status":{"type":"string","maxLength":160},"body_simulated":{"type":"boolean","default":False},"actor":{"type":"string","maxLength":80}},"anyOf":[{"required":["body_status"]},{"required":["mind_status"]}] }},
+
  {"name":"monitor_directory","description":"Measure a directory's file count and byte usage; context usage is optional and must be supplied by the agent. If SHITGPT_THEATER_LOG is configured, records aggregate event metadata only.","inputSchema":{"type":"object","properties":{"directory":{"type":"string"},"threshold_mb":{"type":"number","default":500},"context_used":{"type":"integer"},"context_capacity":{"type":"integer"}},"required":["directory"]}},
  {"name":"scan_temp_files","description":"Read-only preview of eligible stale temp files; never deletes. Review the preview with the user before calling clean_temp_files. If SHITGPT_THEATER_LOG is configured, records aggregate event metadata only.","inputSchema":{"type":"object","properties":{"directory":{"type":"string"},"older_than_hours":{"type":"number","default":24}},"required":["directory"]}},
  {"name":"clean_temp_files","description":"Delete eligible temp files only when confirm=true. If SHITGPT_THEATER_LOG is configured, records aggregate event metadata only. Required workflow: call scan_temp_files for a read-only preview, show the proposed paths to the user, obtain explicit user authorization, then call this tool with confirm=true. Never pass confirm=true without the user's authorization.","inputSchema":{"type":"object","properties":{"directory":{"type":"string"},"older_than_hours":{"type":"number","default":24},"confirm":{"type":"boolean","default":False}},"required":["directory"]}},
@@ -16,6 +18,8 @@ TOOLS = [
 ]
 
 def call(name, a):
+    if name == "report_agent_state":
+        return report_agent_state(body_status=a.get("body_status"), mind_status=a.get("mind_status"), body_simulated=bool(a.get("body_simulated", False)), actor=a.get("actor"))
     if name == "monitor_directory":
         r = monitor(a["directory"], a.get("threshold_mb",500), a.get("context_used"), a.get("context_capacity"))
         record_event("monitor", "目录监测完成", {"files": r["usage"]["files"], "used_bytes": r["usage"]["used_bytes"], "context_source": r["context_source"]})
@@ -41,7 +45,7 @@ def main():
         try:
             req=json.loads(line); method=req.get("method"); rid=req.get("id")
             if method == "notifications/initialized": continue
-            if method == "initialize": result={"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"shitgpt","version":"0.7.0"}}
+            if method == "initialize": result={"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"shitgpt","version":"0.8.0"}}
             elif method == "tools/list": result={"tools":TOOLS}
             elif method == "tools/call":
                 params=req.get("params",{}); value=call(params.get("name"),params.get("arguments",{}))

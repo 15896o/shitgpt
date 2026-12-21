@@ -9,7 +9,7 @@ description = "A privacy-minded cleanup and response-linting toolkit for AI work
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-authors = [{name = "ShitGPT contributors"}]
+authors = [{name = "鱼半夏"}, {name = "知遥"}, {name = "零"}]
 keywords = ["cleanup", "mcp", "ai", "lint", "privacy"]
 classifiers = ["Programming Language :: Python :: 3", "Operating System :: OS Independent"]
 dependencies = []

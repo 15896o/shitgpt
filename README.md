@@ -1,4 +1,8 @@
-# ShitGPT v0.6 🚽
+# ShitGPT v0.6.1 🚽
+
+[![Tests](https://github.com/15896o/shitgpt/actions/workflows/tests.yml/badge.svg)](https://github.com/15896o/shitgpt/actions/workflows/tests.yml)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 **Less nonsense. Less clutter. Better digestion.**
 

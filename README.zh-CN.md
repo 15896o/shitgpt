@@ -94,4 +94,4 @@ MIT License。详见 [LICENSE](LICENSE)。
 
 ## 作者
 
-鱼半夏（鱼鱼） · 知遥 · 零（Zero）
+知遥 · 零（Zero） · 鱼半夏（鱼鱼）

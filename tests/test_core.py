@@ -73,3 +73,13 @@ def test_health_score_is_real_metric_labelled():
     result = health_score(100, 1000, 0)
     assert result["simulated"] is False
     assert result["source"] == "filesystem_metrics"
+
+
+def test_clean_skips_changed_file(tmp_path):
+    f = stale(tmp_path / "a.tmp", b"12345")
+    rows = scan_temp_files(tmp_path)
+    f.write_bytes(b"1234567890")
+    result = clean_files(tmp_path, rows, confirm=True)
+    assert f.exists()
+    assert result["deleted_count"] == 0
+    assert result["outcomes"][0]["status"] == "changed"

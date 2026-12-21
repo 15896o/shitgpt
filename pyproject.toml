@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shitgpt"
+version = "0.6.0"
+description = "A privacy-minded cleanup and response-linting toolkit for AI workflows."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "ShitGPT contributors"}]
+keywords = ["cleanup", "mcp", "ai", "lint", "privacy"]
+classifiers = ["Programming Language :: Python :: 3", "Operating System :: OS Independent"]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+shitgpt = "shitgpt.cli:main"
+shitgpt-mcp = "shitgpt.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["shitgpt*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

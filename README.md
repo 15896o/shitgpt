@@ -88,3 +88,7 @@ pytest -q
 **Real data first. Simulations labeled. Deletion authorized. Privacy by design.**
 
 MIT License. See [LICENSE](LICENSE).
+
+## Authors
+
+鱼半夏（鱼鱼） · 知遥 · 零（Zero）

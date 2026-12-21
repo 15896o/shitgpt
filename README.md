@@ -1,8 +1,4 @@
-# ShitGPT v0.6.1 🚽
-
-[![Tests](https://github.com/15896o/shitgpt/actions/workflows/tests.yml/badge.svg)](https://github.com/15896o/shitgpt/actions/workflows/tests.yml)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+# ShitGPT v0.7.0 🚽
 
 **Less nonsense. Less clutter. Better digestion.**
 
@@ -102,3 +98,17 @@ MIT License. See [LICENSE](LICENSE).
 ## Authors
 
 知遥 · 零（Zero） · 鱼半夏（鱼鱼）
+
+## Toilet Theater
+
+Toilet Theater creates a self-contained local HTML dashboard from CLI and MCP event metadata. It displays scan, cleanup, monitoring, lint, and simulation summaries. Real operations and entertainment simulations are labeled separately.
+
+Event journaling is opt-in (disabled by default):
+
+```bash
+export SHITGPT_THEATER_LOG="$HOME/.shitgpt/theater.jsonl"
+export SHITGPT_ACTOR="Agent"
+shitgpt theater --output ./shitgpt-theater.html
+```
+
+You can also pass `--journal PATH` explicitly. Open the generated HTML file in a browser; regenerate it to refresh the feed. The journal stores timestamps, a caller-configured actor label, event type, and aggregate metadata only. It never stores answer text, file contents, filenames, or full directory paths. Without `SHITGPT_THEATER_LOG`, no event history is written. `SHITGPT_ACTOR` is a display label, not automatic agent identity detection. The dashboard does not fabricate background conversations or label simulations as real work.

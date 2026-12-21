@@ -61,6 +61,12 @@ shitgpt hold-it --pressure 92
 shitgpt status ./scratch --threshold-mb 500
 ```
 
+## Removal workflow
+
+1. `scan_temp_files` / `shitgpt scan` — read-only preview.
+2. Show the proposed paths and sizes to the user and get explicit authorization.
+3. `clean_temp_files` / `shitgpt clean --confirm` — delete only the reviewed candidates. Files whose size or mtime changed since the preview are skipped.
+
 ## MCP server
 
 Run `shitgpt-mcp` and configure it as an MCP stdio server in your agent. Tools: `monitor_directory`, `scan_temp_files`, `clean_temp_files`, `lint_response`, `simulate_toilet_visit`, and `hold_it_mode`. `clean_temp_files` defaults to `confirm=false`; an agent should pass `true` only after explicit user authorization.

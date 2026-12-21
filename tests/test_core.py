@@ -83,3 +83,35 @@ def test_clean_skips_changed_file(tmp_path):
     assert f.exists()
     assert result["deleted_count"] == 0
     assert result["outcomes"][0]["status"] == "changed"
+
+
+def test_theater_journal_is_opt_in_and_metadata_only(tmp_path, monkeypatch):
+    from shitgpt.theater import record_event, read_events
+    journal = tmp_path / "events.jsonl"
+    monkeypatch.delenv("SHITGPT_THEATER_LOG", raising=False)
+    record_event("scan", "扫描完成", {"candidate_count": 2})
+    assert not journal.exists()
+    monkeypatch.setenv("SHITGPT_THEATER_LOG", str(journal))
+    monkeypatch.setenv("SHITGPT_ACTOR", "TestActor")
+    record_event("scan", "扫描完成", {"candidate_count": 2, "total_bytes": 3076})
+    events = read_events(journal)
+    assert len(events) == 1
+    assert events[0]["actor"] == "TestActor"
+    assert events[0]["details"]["total_bytes"] == 3076
+
+
+def test_theater_dashboard_escapes_text_and_labels_simulations(tmp_path):
+    from shitgpt.theater import build_dashboard
+    journal = tmp_path / "events.jsonl"
+    journal.write_text(
+        '{"timestamp":"2026-12-21T12:00:00Z","type":"scan","actor":"<script>","summary":"扫描完成","details":{"candidate_count":2},"simulated":false}\n'
+        '{"timestamp":"2026-12-21T12:01:00Z","type":"simulation","actor":"Tester","summary":"厕所模拟完成","details":{},"simulated":true}\n',
+        encoding="utf-8",
+    )
+    output = tmp_path / "theater.html"
+    result = build_dashboard(journal, output)
+    page = output.read_text(encoding="utf-8")
+    assert result["event_count"] == 2
+    assert "&lt;script&gt;" in page
+    assert "模拟演绎" in page and "真实事件" in page
+    assert "https://" not in page
